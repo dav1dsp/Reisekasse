@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Reisekasse">
+<meta name="theme-color" content="#EEF1EF">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230F6E5E'/%3E%3Ctext x='90' y='122' font-size='96' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='700'%3E€%3C/text%3E%3C/svg%3E">
+<title>Reisekasse</title>
+<style>
+  :root{
+    --bg:#EEF1EF; --surface:#fff; --ink:#1A2421; --muted:#6B7770; --faint:#9AA59E;
+    --credit:#0F6E5E; --debt:#D2603D; --border:#DCE3DE; --borderStrong:#C7D0CA; --accentSoft:#E4EEEA;
+    --mono: ui-monospace,"SF Mono",Menlo,monospace;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,system-ui,"Segoe UI",Roboto,sans-serif;
+    -webkit-font-smoothing:antialiased}
+  #app{max-width:540px;margin:0 auto;padding:0 16px env(safe-area-inset-bottom) 16px;
+    padding-top:calc(env(safe-area-inset-top) + 8px)}
+  input{font-family:inherit;color:var(--ink)}
+  .mono{font-family:var(--mono)}
+  .eyebrow{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--faint);font-weight:700}
+  .titleIn{border:none;background:transparent;font-weight:700;font-size:30px;width:100%;padding:0;margin-top:2px;outline:none;color:var(--ink)}
+  .total{font-family:var(--mono);font-weight:700;font-size:22px}
+  .sub{color:var(--muted);font-size:13px}
+  .payerline{font-size:12.5px;color:var(--muted);margin-top:4px}
+  .strong{font-weight:600}
+  nav.tabs{display:flex;gap:4px;margin:16px 0 18px;background:#E3E8E5;padding:4px;border-radius:12px}
+  nav.tabs button{flex:1;border:none;cursor:pointer;padding:9px 4px;border-radius:9px;font-weight:600;font-size:14px;background:transparent;color:var(--muted)}
+  nav.tabs button.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:16px}
+  .formhead{width:100%;display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border:none;background:var(--accentSoft);cursor:pointer;font-weight:600;color:var(--ink);font-size:15px;border-radius:16px 16px 0 0}
+  .formbody{padding:16px;display:flex;flex-direction:column;gap:14px}
+  .label{font-size:12px;font-weight:600;color:var(--muted);margin-bottom:7px;letter-spacing:.2px}
+  .in{width:100%;border:1.5px solid var(--border);border-radius:10px;padding:11px 12px;font-size:15px;outline:none;background:var(--surface);-webkit-appearance:none}
+  .chiprow{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--border);background:var(--surface);color:var(--muted);border-radius:999px;padding:7px 12px;font-size:13px;font-weight:500;cursor:pointer}
+  .chip.on{border-color:var(--ink);background:var(--ink);color:#fff}
+  .dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+  .seg{display:flex;gap:4px;background:#EEF1EF;padding:4px;border-radius:10px}
+  .seg button{flex:1;border:none;border-radius:7px;padding:8px;cursor:pointer;font-weight:600;font-size:13px;background:transparent;color:var(--muted)}
+  .seg button.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+  .hint{font-size:11.5px;color:var(--faint);margin-top:6px}
+  .prow{display:flex;align-items:center;gap:10px}
+  .prow .amt{width:96px;text-align:right;font-family:var(--mono);padding:9px 10px}
+  .avatar{width:34px;height:34px;border-radius:50%;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0}
+  .btn{border:none;border-radius:11px;padding:13px;background:var(--ink);color:#fff;font-weight:600;font-size:15px;cursor:pointer;width:100%}
+  .btnGhost{border:1px solid var(--borderStrong);background:var(--surface);color:var(--ink)}
+  .summe{display:flex;justify-content:space-between;margin-top:12px;padding-top:10px;border-top:1px solid var(--border)}
+  .exp{display:flex;align-items:center;gap:12px;padding:12px 14px;margin-bottom:8px}
+  .expicon{width:38px;height:38px;border-radius:10px;background:var(--accentSoft);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+  .expname{font-weight:600;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .expsub{font-size:12.5px;color:var(--muted);margin-top:1px}
+  .link{border:none;background:none;color:var(--faint);font-size:11.5px;cursor:pointer;padding:0;margin-top:1px}
+  h2{font-weight:700;font-size:16px;margin:0}
+  .settle{display:flex;align-items:center;gap:10px;padding:11px 12px;background:var(--bg);border-radius:11px}
+  .arrow{flex:1;text-align:center;color:var(--faint);font-size:18px}
+  .prowB{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--border)}
+  .star{border:none;background:none;cursor:pointer;font-size:19px;padding:0 2px}
+  .center{text-align:center;color:var(--muted);font-size:14px;padding:18px 0}
+  footer{margin-top:30px;padding-bottom:40px;display:flex;justify-content:space-between;align-items:center}
+  footer span{font-size:11px;color:var(--faint)}
+  footer .reset{border:none;background:none;color:var(--faint);font-size:12px;cursor:pointer;text-decoration:underline}
+  .nameIn{border:none;background:transparent;font-weight:600;font-size:15px;width:100%;padding:0;outline:none}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+"use strict";
+const KEY="reisekasse:v1";
+const AVATAR=["#0F6E5E","#D2603D","#3D6BB3","#B5852A","#7A4FB5","#1F8FA3","#C2487A","#5B8C2A"];
+const CATS=[
+  {id:"restaurant",label:"Restaurant",icon:"🍽️",mode:"einzeln"},
+  {id:"lebensmittel",label:"Lebensmittel",icon:"🛒",mode:"gleich"},
+  {id:"freizeit",label:"Freizeit",icon:"🎟️",mode:"gleich"},
+  {id:"transport",label:"Transport",icon:"🚗",mode:"gleich"},
+  {id:"unterkunft",label:"Unterkunft",icon:"🏠",mode:"gleich"},
+  {id:"sonstiges",label:"Sonstiges",icon:"💶",mode:"gleich"},
+];
+const catOf=id=>CATS.find(c=>c.id===id)||CATS[5];
+const uid=()=>Math.random().toString(36).slice(2,10);
+const num=v=>{const n=parseFloat(String(v==null?"":v).replace(",","."));return isNaN(n)?0:n;};
+const fmt=n=>new Intl.NumberFormat("de-DE",{style:"currency",currency:"EUR"}).format(Math.round((n+Number.EPSILON)*100)/100);
+const esc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+
+// ---- State ----
+let S={title:"Unser Urlaub",people:[],payerId:"",expenses:[],tab:"ausgaben"};
+let draft={open:true,desc:"",cat:"lebensmittel",mode:"gleich",paidBy:"",shared:[],amount:"",portions:{},extra:"",newperson:""};
+
+function load(){
+  try{const raw=localStorage.getItem(KEY);if(raw){const d=JSON.parse(raw);
+    S.title=d.title??"Unser Urlaub";S.people=d.people||[];S.payerId=d.payerId||"";S.expenses=d.expenses||[];
+    return;}}catch(e){}
+  const ori={id:uid(),name:"Ori"},david={id:uid(),name:"David"},henri={id:uid(),name:"Henri"};
+  S.people=[ori,david,henri];S.payerId=ori.id;
+  save();
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({title:S.title,people:S.people,payerId:S.payerId,expenses:S.expenses}));}catch(e){}}
+
+const nameOf=id=>{const p=S.people.find(p=>p.id===id);return p?p.name:"—";};
+const colorOf=id=>{const i=S.people.findIndex(p=>p.id===id);return AVATAR[(i>=0?i:0)%AVATAR.length];};
+const initials=n=>String(n||"?").split(" ").map(w=>w[0]).slice(0,2).join("").toUpperCase();
+const avatar=id=>`<div class="avatar" style="background:${colorOf(id)}">${esc(initials(nameOf(id)))}</div>`;
+
+// ---- Calc ----
+function calc(){
+  const paid={},owed={};S.people.forEach(p=>{paid[p.id]=0;owed[p.id]=0;});
+  let total=0;
+  for(const e of S.expenses){
+    const amt=Number(e.amount)||0;total+=amt;
+    if(paid[e.paidBy]!==undefined)paid[e.paidBy]+=amt;
+    if(e.mode==="einzeln"){
+      const ps=e.portions||{};const ids=Object.keys(ps).filter(id=>owed[id]!==undefined);
+      ids.forEach(id=>owed[id]+=Number(ps[id])||0);
+      const ex=Number(e.sharedExtra)||0;if(ex>0&&ids.length)ids.forEach(id=>owed[id]+=ex/ids.length);
+    }else{
+      let sh=(e.shared&&e.shared.length?e.shared:S.people.map(p=>p.id)).filter(id=>owed[id]!==undefined);
+      if(sh.length){const each=amt/sh.length;sh.forEach(id=>owed[id]+=each);}
+    }
+  }
+  const balance={};S.people.forEach(p=>balance[p.id]=paid[p.id]-owed[p.id]);
+  return {paid,owed,balance,total,settlements:settle(balance)};
+}
+function settle(balances){
+  const cr=[],de=[];
+  for(const id in balances){const r=Math.round(balances[id]*100)/100;
+    if(r>0.005)cr.push({id,amt:r});else if(r<-0.005)de.push({id,amt:-r});}
+  cr.sort((a,b)=>b.amt-a.amt);de.sort((a,b)=>b.amt-a.amt);
+  const out=[];let i=0,j=0;
+  while(i<de.length&&j<cr.length){
+    const pay=Math.min(de[i].amt,cr[j].amt);
+    out.push({from:de[i].id,to:cr[j].id,amount:pay});
+    de[i].amt-=pay;cr[j].amt-=pay;
+    if(de[i].amt<0.005)i++;if(cr[j].amt<0.005)j++;
+  }
+  return out;
+}
+
+// ---- Render ----
+const app=document.getElementById("app");
+function render(){
+  const c=calc();
+  let html=`
+  <header style="padding-top:14px;padding-bottom:8px">
+    <div class="eyebrow">Reisekasse</div>
+    <input class="titleIn" data-field="title" value="${esc(S.title)}" spellcheck="false">
+    <div style="display:flex;align-items:baseline;gap:8px;margin-top:10px">
+      <span class="total">${fmt(c.total)}</span>
+      <span class="sub">gesamt · ${S.expenses.length} ${S.expenses.length===1?"Ausgabe":"Ausgaben"}</span>
+    </div>
+    ${S.payerId?`<div class="payerline">Zahlt immer: <span class="strong" style="color:${colorOf(S.payerId)}">${esc(nameOf(S.payerId))}</span></div>`:""}
+  </header>
+  <nav class="tabs">
+    ${["ausgaben","abrechnung","team"].map(k=>`<button data-act="tab" data-tab="${k}" class="${S.tab===k?"on":""}">${k[0].toUpperCase()+k.slice(1)}</button>`).join("")}
+  </nav>
+  <div id="tab">${S.tab==="ausgaben"?tabAusgaben(c):S.tab==="abrechnung"?tabAbrechnung(c):tabTeam(c)}</div>
+  <footer>
+    <span>Gespeichert auf diesem Gerät</span>
+    <button class="reset" data-act="reset">Alles zurücksetzen</button>
+  </footer>`;
+  app.innerHTML=html;
+}
+
+function tabAusgaben(c){
+  if(!S.people.length) return `<div class="card" style="padding:32px 22px;text-align:center">
+    <div style="font-weight:700;font-size:18px;margin-bottom:6px">Erst das Team anlegen</div>
+    <p class="sub" style="max-width:320px;margin:0 auto">Füge Personen im Tab Team hinzu.</p></div>`;
+  return `<section class="card" style="padding:0;overflow:hidden">
+    <button class="formhead" data-act="toggleform"><span>＋ Ausgabe hinzufügen</span>
+      <span style="color:var(--muted);transition:.2s;display:inline-block;transform:${draft.open?"rotate(180deg)":"none"}">⌄</span></button>
+    ${draft.open?formBody():""}
+  </section>
+  <div style="margin-top:18px">${
+    S.expenses.length===0?`<p class="center">Noch keine Ausgaben.</p>`:
+    S.expenses.map(e=>{const ct=catOf(e.cat);const n=(e.shared&&e.shared.length)||S.people.length;
+      const sub=e.mode==="einzeln"?`Einzelbeträge · ${n} ${n===1?"Person":"Personen"}`:`geteilt durch ${n}`;
+      return `<div class="card exp">
+        <div class="expicon">${ct.icon}</div>
+        <div style="flex:1;min-width:0">
+          <div class="expname">${esc(e.desc)}</div>
+          <div class="expsub"><span class="strong" style="color:${colorOf(e.paidBy)}">${esc(nameOf(e.paidBy))}</span> · ${sub}</div>
+        </div>
+        <div style="text-align:right;flex-shrink:0">
+          <div class="mono" style="font-weight:700;font-size:15px">${fmt(e.amount)}</div>
+          <button class="link" data-act="delexp" data-id="${e.id}">löschen</button>
+        </div></div>`;}).join("")
+  }</div>`;
+}
+
+function formBody(){
+  const all=draft.shared.length===0||draft.shared.length===S.people.length;
+  let body=`<div class="formbody">
+    <input class="in" data-field="desc" placeholder="Wofür? z. B. Abendessen Strandbar" value="${esc(draft.desc)}">
+    <div><div class="label">Kategorie</div><div class="chiprow">
+      ${CATS.map(c=>`<button class="chip ${draft.cat===c.id?"on":""}" data-act="cat" data-cat="${c.id}">${c.icon} ${c.label}</button>`).join("")}
+    </div></div>
+    <div><div class="label">Aufteilung</div>
+      <div class="seg">
+        <button class="${draft.mode==="gleich"?"on":""}" data-act="mode" data-mode="gleich">Gleich teilen</button>
+        <button class="${draft.mode==="einzeln"?"on":""}" data-act="mode" data-mode="einzeln">Einzelbeträge</button>
+      </div>
+      <div class="hint">${draft.mode==="gleich"?"Betrag wird gleichmäßig auf die ausgewählten Personen verteilt.":"Pro Person den eigenen Anteil eintragen (z. B. wer was gegessen hat)."}</div>
+    </div>
+    <div><div class="label">Bezahlt von</div><div class="chiprow">
+      ${S.people.map(p=>`<button class="chip ${draft.paidBy===p.id?"on":""}" data-act="paid" data-id="${p.id}"><span class="dot" style="background:${colorOf(p.id)}"></span>${esc(p.name)}${p.id===S.payerId?" ★":""}</button>`).join("")}
+    </div></div>`;
+  if(draft.mode==="gleich"){
+    body+=`<div><div class="label">Betrag</div>
+      <input class="in mono" data-field="amount" inputmode="decimal" placeholder="0,00 €" value="${esc(draft.amount)}"></div>
+    <div><div style="display:flex;justify-content:space-between;align-items:center">
+        <div class="label">Aufteilen auf</div>
+        <button data-act="shareall" style="border:none;background:none;color:${all?"var(--faint)":"var(--credit)"};font-size:12px;font-weight:600;cursor:pointer">Alle</button></div>
+      <div class="chiprow">
+      ${S.people.map(p=>{const on=all||draft.shared.includes(p.id);
+        return `<button class="chip ${on?"on":""}" data-act="share" data-id="${p.id}"><span class="dot" style="background:${colorOf(p.id)}"></span>${esc(p.name)}</button>`;}).join("")}
+      </div></div>`;
+  }else{
+    body+=`<div><div class="label">Anteil pro Person</div>
+      <div style="display:flex;flex-direction:column;gap:7px">
+      ${S.people.map(p=>`<div class="prow">${avatar(p.id)}
+        <span style="flex:1;font-size:14.5px;font-weight:500">${esc(p.name)}</span>
+        <input class="in amt" data-field="portion" data-id="${p.id}" inputmode="decimal" placeholder="0,00" value="${esc(draft.portions[p.id]||"")}"></div>`).join("")}
+      <div class="prow" style="margin-top:2px">
+        <div class="avatar" style="background:var(--accentSoft);color:var(--ink)">＝</div>
+        <span style="flex:1;font-size:13.5px;color:var(--muted)">Gemeinsam (Wein, Trinkgeld) – gleich geteilt</span>
+        <input class="in amt" data-field="extra" inputmode="decimal" placeholder="0,00" value="${esc(draft.extra)}"></div>
+      </div>
+      <div class="summe"><span style="font-weight:600;color:var(--muted);font-size:14px">Summe</span>
+        <span class="mono" id="summe" style="font-weight:700;font-size:16px">${fmt(einzelnSum())}</span></div>
+    </div>`;
+  }
+  body+=`<button class="btn" data-act="add" style="margin-top:2px">Hinzufügen</button></div>`;
+  return body;
+}
+function einzelnSum(){return Object.values(draft.portions).reduce((s,v)=>s+num(v),0)+num(draft.extra);}
+
+function tabAbrechnung(c){
+  if(!S.people.length)return `<div class="card" style="padding:30px;text-align:center"><div style="font-weight:700">Noch nichts zu rechnen</div></div>`;
+  const settleHtml=c.settlements.length===0
+    ? `<p class="sub" style="margin:8px 0 0">${c.total===0?"Noch keine Ausgaben eingetragen.":"Alles ausgeglichen ✓"}</p>`
+    : `<div style="display:flex;flex-direction:column;gap:8px;margin-top:12px">${c.settlements.map(s=>`
+        <div class="settle">${avatar(s.from)}<span class="strong" style="font-size:14px">${esc(nameOf(s.from))}</span>
+        <span class="arrow">→</span>${avatar(s.to)}<span class="strong" style="font-size:14px">${esc(nameOf(s.to))}</span>
+        <span class="mono" style="font-weight:700;font-size:15px;margin-left:6px;color:var(--debt)">${fmt(s.amount)}</span></div>`).join("")}</div>`;
+  return `<section class="card" style="padding:16px;margin-bottom:16px">
+    <h2>Wer zahlt wem</h2>${settleHtml}
+    <button class="btn btnGhost" data-act="copy" style="margin-top:14px">Abrechnung kopieren</button>
+  </section>
+  <section class="card" style="padding:16px"><h2>Übersicht pro Person</h2>
+    <div style="display:flex;flex-direction:column;gap:2px;margin-top:10px">
+    ${S.people.map(p=>{const b=c.balance[p.id];const pos=b>0.005;const neu=Math.abs(b)<=0.005;
+      const col=neu?"var(--muted)":pos?"var(--credit)":"var(--debt)";
+      const val=neu?"±0 €":(pos?"+":"−")+fmt(Math.abs(b)).replace("€","").trim()+" €";
+      return `<div class="prowB">${avatar(p.id)}
+        <div style="flex:1;min-width:0"><div class="strong" style="font-size:14.5px">${esc(p.name)}</div>
+          <div class="mono" style="font-size:12px;color:var(--muted)">bezahlt ${fmt(c.paid[p.id])} · Anteil ${fmt(c.owed[p.id])}</div></div>
+        <div style="text-align:right"><div class="mono" style="font-weight:700;font-size:15px;color:${col}">${val}</div>
+          <div style="font-size:11px;color:var(--faint)">${neu?"ausgeglichen":pos?"bekommt":"schuldet"}</div></div>
+      </div>`;}).join("")}
+    </div></section>`;
+}
+
+function tabTeam(c){
+  return `<section class="card" style="padding:16px;margin-bottom:16px">
+    <div class="label">Person hinzufügen</div>
+    <div style="display:flex;gap:10px">
+      <input class="in" data-field="newperson" placeholder="Name" value="${esc(draft.newperson)}" style="flex:1">
+      <button class="btn" data-act="addperson" style="width:auto;padding:0 18px">＋</button>
+    </div>
+    <div class="hint" style="margin-top:8px">Tippe auf ★, um festzulegen, wer immer bezahlt (z. B. Ori).</div>
+  </section>
+  ${S.people.length===0?`<p class="center">Noch niemand im Team.</p>`:
+    S.people.map(p=>{const used=S.expenses.filter(e=>e.paidBy===p.id||(e.shared||[]).includes(p.id)).length;
+      const isP=p.id===S.payerId;
+      return `<div class="card exp">${avatar(p.id)}
+        <div style="flex:1;min-width:0">
+          <input class="nameIn" data-field="pname" data-id="${p.id}" value="${esc(p.name)}">
+          <div class="mono" style="font-size:12px;color:var(--muted)">bezahlt ${fmt(c.paid[p.id]||0)}${isP?" · Zahler":""}</div>
+        </div>
+        <button class="star" data-act="setpayer" data-id="${p.id}" style="color:${isP?"#E0A100":"var(--border)"}">★</button>
+        <button class="link" data-act="delperson" data-id="${p.id}" data-used="${used}" style="font-size:12.5px">entfernen</button>
+      </div>`;}).join("")}`;
+}
+
+// ---- Events ----
+app.addEventListener("input",e=>{
+  const f=e.target.getAttribute("data-field");if(!f)return;
+  const v=e.target.value;
+  if(f==="title"){S.title=v;save();}
+  else if(f==="desc"){draft.desc=v;}
+  else if(f==="amount"){draft.amount=v;}
+  else if(f==="extra"){draft.extra=v;const el=document.getElementById("summe");if(el)el.textContent=fmt(einzelnSum());}
+  else if(f==="portion"){draft.portions[e.target.getAttribute("data-id")]=v;const el=document.getElementById("summe");if(el)el.textContent=fmt(einzelnSum());}
+  else if(f==="newperson"){draft.newperson=v;}
+  else if(f==="pname"){const id=e.target.getAttribute("data-id");const p=S.people.find(x=>x.id===id);if(p){p.name=v;save();}}
+});
+
+app.addEventListener("click",e=>{
+  const t=e.target.closest("[data-act]");if(!t)return;
+  const act=t.getAttribute("data-act");const id=t.getAttribute("data-id");
+  if(act==="tab"){S.tab=t.getAttribute("data-tab");render();}
+  else if(act==="toggleform"){draft.open=!draft.open;render();}
+  else if(act==="cat"){draft.cat=t.getAttribute("data-cat");draft.mode=catOf(draft.cat).mode;render();}
+  else if(act==="mode"){draft.mode=t.getAttribute("data-mode");render();}
+  else if(act==="paid"){draft.paidBy=id;render();}
+  else if(act==="share"){
+    let base=draft.shared.length===0?S.people.map(p=>p.id):draft.shared.slice();
+    draft.shared=base.includes(id)?base.filter(x=>x!==id):base.concat(id);render();}
+  else if(act==="shareall"){draft.shared=[];render();}
+  else if(act==="add"){addExpense();}
+  else if(act==="delexp"){S.expenses=S.expenses.filter(x=>x.id!==id);save();render();}
+  else if(act==="addperson"){const n=(draft.newperson||"").trim();if(n){S.people.push({id:uid(),name:n});draft.newperson="";save();render();}}
+  else if(act==="setpayer"){S.payerId=id;save();render();}
+  else if(act==="delperson"){const used=parseInt(t.getAttribute("data-used"),10)||0;
+    if(used===0||confirm(`${nameOf(id)} ist an ${used} Ausgabe(n) beteiligt. Trotzdem entfernen?`)){
+      S.people=S.people.filter(x=>x.id!==id);if(S.payerId===id)S.payerId="";save();render();}}
+  else if(act==="reset"){if(confirm("Wirklich alle Daten löschen? Das kann nicht rückgängig gemacht werden.")){
+      const ori={id:uid(),name:"Ori"};S.title="Unser Urlaub";S.people=[ori];S.payerId=ori.id;S.expenses=[];save();render();}}
+  else if(act==="copy"){copySummary();}
+});
+
+function defaultPayer(){return (S.payerId&&S.people.find(p=>p.id===S.payerId))?S.payerId:(S.people[0]?S.people[0].id:"");}
+
+function addExpense(){
+  if(!draft.paidBy||!S.people.find(p=>p.id===draft.paidBy))draft.paidBy=defaultPayer();
+  const desc=(draft.desc||"").trim();
+  if(!desc){alert("Bitte eine Beschreibung eingeben.");return;}
+  if(!draft.paidBy){alert("Bitte auswählen, wer bezahlt hat.");return;}
+  let exp;
+  if(draft.mode==="gleich"){
+    const amt=num(draft.amount);
+    const sh=draft.shared.length?draft.shared.slice():S.people.map(p=>p.id);
+    if(amt<=0){alert("Bitte einen Betrag eingeben.");return;}
+    if(!sh.length){alert("Bitte mindestens eine Person auswählen.");return;}
+    exp={id:uid(),desc,cat:draft.cat,paidBy:draft.paidBy,mode:"gleich",amount:amt,shared:sh,ts:Date.now()};
+  }else{
+    const ps={};Object.keys(draft.portions).forEach(k=>{const n=num(draft.portions[k]);if(n>0)ps[k]=n;});
+    const ex=num(draft.extra);const ids=Object.keys(ps);
+    if(!ids.length&&ex<=0){alert("Bitte mindestens einen Betrag eintragen.");return;}
+    const amt=Object.values(ps).reduce((s,v)=>s+v,0)+ex;
+    exp={id:uid(),desc,cat:draft.cat,paidBy:draft.paidBy,mode:"einzeln",amount:amt,portions:ps,sharedExtra:ex,shared:ids,ts:Date.now()};
+  }
+  S.expenses.unshift(exp);
+  draft.desc="";draft.amount="";draft.portions={};draft.extra="";draft.shared=[];
+  save();render();
+}
+
+function copySummary(){
+  const c=calc();const L=[];
+  L.push(`${S.title} — Abrechnung`);L.push(`Gesamt: ${fmt(c.total)}`);L.push("");
+  S.people.forEach(p=>{const b=c.balance[p.id];
+    const tag=b>0.005?`bekommt ${fmt(b)}`:b<-0.005?`zahlt ${fmt(-b)}`:"ausgeglichen";
+    L.push(`${p.name}: bezahlt ${fmt(c.paid[p.id])}, Anteil ${fmt(c.owed[p.id])} → ${tag}`);});
+  L.push("");L.push("Ausgleich:");
+  if(!c.settlements.length)L.push("Alles ausgeglichen ✓");
+  c.settlements.forEach(s=>L.push(`${nameOf(s.from)} → ${nameOf(s.to)}: ${fmt(s.amount)}`));
+  const text=L.join("\n");
+  const done=()=>{const btn=document.querySelector('[data-act="copy"]');if(btn){btn.textContent="✓ Kopiert";btn.style.background="var(--credit)";btn.style.color="#fff";setTimeout(()=>{btn.textContent="Abrechnung kopieren";btn.style.background="";btn.style.color="";},1800);}};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done,()=>fallback(text));}
+  else fallback(text);
+  function fallback(txt){const ta=document.createElement("textarea");ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");done();}catch(e){prompt("Kopieren:",txt);}document.body.removeChild(ta);}
+}
+
+// ---- Init ----
+load();
+draft.paidBy=defaultPayer();
+render();
+</script>
+</body>
+</html>
